@@ -20,7 +20,7 @@ public class ModifierServiceImpl implements ModifierService {
     private final ModifierRepository modifierRepository;
     private final ModifierMapper modifierMapper;
 
-    @RequireRole(UserRole.VENUE_OWNER)
+    @RequireRole({UserRole.VENUE_OWNER, UserRole.ADMIN})
     @CheckOwnership(OwnedResource.MODIFIER)
     @Transactional
     @Override
@@ -33,7 +33,7 @@ public class ModifierServiceImpl implements ModifierService {
         return modifierMapper.toResponse(modifierRepository.save(modifier));
     }
 
-    @RequireRole(UserRole.VENUE_OWNER)
+    @RequireRole({UserRole.VENUE_OWNER, UserRole.ADMIN})
     @CheckOwnership(OwnedResource.MODIFIER)
     @Transactional
     @Override
@@ -41,7 +41,7 @@ public class ModifierServiceImpl implements ModifierService {
         modifierRepository.delete(modifierRepository.findByIdOrThrow(modifierId));
     }
 
-    @RequireRole(UserRole.VENUE_OWNER)
+    @RequireRole({UserRole.VENUE_OWNER, UserRole.ADMIN})
     @CheckOwnership(OwnedResource.MODIFIER)
     @Transactional
     @Override

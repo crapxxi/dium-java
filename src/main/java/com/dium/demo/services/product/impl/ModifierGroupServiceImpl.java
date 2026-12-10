@@ -25,7 +25,7 @@ public class ModifierGroupServiceImpl implements ModifierGroupService {
     private final ModifierGroupMapper modifierGroupMapper;
     private final ProductRepository productRepository;
 
-    @RequireRole(UserRole.VENUE_OWNER)
+    @RequireRole({UserRole.VENUE_OWNER, UserRole.ADMIN})
     @CheckOwnership(OwnedResource.PRODUCT)
     @Transactional
     @Override
@@ -47,7 +47,7 @@ public class ModifierGroupServiceImpl implements ModifierGroupService {
                 modifierGroupRepository.findAllByProductIdAndIsDeletedFalse(productId));
     }
 
-    @RequireRole(UserRole.VENUE_OWNER)
+    @RequireRole({UserRole.VENUE_OWNER, UserRole.ADMIN})
     @CheckOwnership(OwnedResource.MODIFIER_GROUP)
     @Transactional
     @Override
@@ -61,7 +61,7 @@ public class ModifierGroupServiceImpl implements ModifierGroupService {
         return modifierGroupMapper.toResponse(modifierGroupRepository.save(modifierGroup));
     }
 
-    @RequireRole(UserRole.VENUE_OWNER)
+    @RequireRole({UserRole.VENUE_OWNER, UserRole.ADMIN})
     @CheckOwnership(OwnedResource.MODIFIER_GROUP)
     @Transactional
     @Override
@@ -70,7 +70,7 @@ public class ModifierGroupServiceImpl implements ModifierGroupService {
         modifierGroup.setRequired(!Boolean.TRUE.equals(modifierGroup.getRequired()));
     }
 
-    @RequireRole(UserRole.VENUE_OWNER)
+    @RequireRole({UserRole.VENUE_OWNER, UserRole.ADMIN})
     @CheckOwnership(OwnedResource.MODIFIER_GROUP)
     @Transactional
     @Override

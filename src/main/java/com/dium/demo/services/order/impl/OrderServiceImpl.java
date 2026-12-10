@@ -101,7 +101,7 @@ public class OrderServiceImpl implements OrderService {
         return orderMapper.toResponse(savedOrder);
     }
 
-    @RequireRole(UserRole.VENUE_OWNER)
+    @RequireRole({UserRole.VENUE_OWNER, UserRole.ADMIN})
     @CheckOwnership(OwnedResource.ORDER)
     @Transactional
     @Override
@@ -114,7 +114,7 @@ public class OrderServiceImpl implements OrderService {
         changeStatus(order, next);
     }
 
-    @RequireRole(UserRole.VENUE_OWNER)
+    @RequireRole({UserRole.VENUE_OWNER, UserRole.ADMIN})
     @CheckOwnership(OwnedResource.ORDER)
     @Transactional
     @Override

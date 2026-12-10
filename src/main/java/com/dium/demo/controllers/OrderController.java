@@ -33,14 +33,14 @@ public class OrderController {
         return ResponseEntity.ok(orderService.getOrdersByUserId());
     }
 
-    @PreAuthorize("hasRole('VENUE_OWNER')")
+    @PreAuthorize("hasAnyRole('VENUE_OWNER', 'ADMIN')")
     @PatchMapping("/{orderId}/status")
     public ResponseEntity<Void> updateStatus(@PathVariable Long orderId) {
         orderService.updateStatus(orderId);
         return ResponseEntity.ok().build();
     }
 
-    @PreAuthorize("hasRole('VENUE_OWNER')")
+    @PreAuthorize("hasAnyRole('VENUE_OWNER', 'ADMIN')")
     @PatchMapping("/{orderId}/cancel")
     public ResponseEntity<Void> cancelOrder(@PathVariable Long orderId) {
         orderService.cancelOrder(orderId);

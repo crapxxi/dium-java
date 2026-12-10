@@ -71,11 +71,19 @@ public class VenueServiceImpl implements VenueService {
         return venueMapper.toResponse(venueRepository.save(venue));
     }
 
-    @RequireRole(UserRole.VENUE_OWNER)
+    /** Владелец — своё заведение. Аннотации нужны и здесь: вызов ниже идёт мимо прокси. */
+    @RequireRole({UserRole.VENUE_OWNER, UserRole.ADMIN})
     @Transactional
     @Override
     public VenueResponse updateVenue(VenueRequest request, MultipartFile image) throws IOException {
-        Venue venue = currentVenueProvider.getCurrentVenue();
+        return updateVenue(null, request, image);
+    }
+
+    @RequireRole({UserRole.VENUE_OWNER, UserRole.ADMIN})
+    @Transactional
+    @Override
+    public VenueResponse updateVenue(Long venueId, VenueRequest request, MultipartFile image) throws IOException {
+        Venue venue = currentVenueProvider.getManagedVenue(venueId);
 
         MoneyValidator.requireNonNegativeIfPresent(request.deliveryPrice(), NEGATIVE_DELIVERY_PRICE);
 
@@ -89,11 +97,19 @@ public class VenueServiceImpl implements VenueService {
         return venueMapper.toResponse(venueRepository.save(venue));
     }
 
-    @RequireRole(UserRole.VENUE_OWNER)
+    /** Владелец — своё заведение. Аннотации нужны и здесь: вызов ниже идёт мимо прокси. */
+    @RequireRole({UserRole.VENUE_OWNER, UserRole.ADMIN})
     @Transactional
     @Override
     public void toggleWork() {
-        Venue venue = currentVenueProvider.getCurrentVenue();
+        toggleWork(null);
+    }
+
+    @RequireRole({UserRole.VENUE_OWNER, UserRole.ADMIN})
+    @Transactional
+    @Override
+    public void toggleWork(Long venueId) {
+        Venue venue = currentVenueProvider.getManagedVenue(venueId);
         venue.setIsWorking(!Boolean.TRUE.equals(venue.getIsWorking()));
     }
 }

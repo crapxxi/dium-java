@@ -13,6 +13,8 @@ public interface VenueService {
     VenueResponse getVenueById(Long venueId);
     VenueResponse getOwnerVenue();
     VenueResponse updateVenue(VenueRequest request, MultipartFile image) throws IOException;
+    VenueResponse updateVenue(Long venueId, VenueRequest request, MultipartFile image) throws IOException;
     void toggleWork();
+    void toggleWork(Long venueId);
 }
 
