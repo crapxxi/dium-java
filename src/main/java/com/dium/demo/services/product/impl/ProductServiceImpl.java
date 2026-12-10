@@ -37,14 +37,22 @@ public class ProductServiceImpl implements ProductService {
         return productMapper.toResponseList(productRepository.findAllByVenueIdAndDeletedFalse(venueId));
     }
 
-    @RequireRole(UserRole.VENUE_OWNER)
+    /** Владелец — своё заведение. Аннотации нужны и здесь: вызов ниже идёт мимо прокси. */
+    @RequireRole({UserRole.VENUE_OWNER, UserRole.ADMIN})
     @Transactional
     @Override
     public ProductResponse addProduct(ProductRequest request, MultipartFile image) throws IOException {
+        return addProduct(null, request, image);
+    }
+
+    @RequireRole({UserRole.VENUE_OWNER, UserRole.ADMIN})
+    @Transactional
+    @Override
+    public ProductResponse addProduct(Long venueId, ProductRequest request, MultipartFile image) throws IOException {
         MoneyValidator.requireNonNegative(request.price(), NEGATIVE_PRICE);
 
         Product product = productMapper.toEntity(request);
-        product.setVenue(currentVenueProvider.getCurrentVenue());
+        product.setVenue(currentVenueProvider.getManagedVenue(venueId));
         if (image != null && !image.isEmpty()) {
             product.setImageUrl(fileService.saveFile(image));
         }
@@ -54,7 +62,7 @@ public class ProductServiceImpl implements ProductService {
         return productMapper.toResponse(productRepository.save(product));
     }
 
-    @RequireRole(UserRole.VENUE_OWNER)
+    @RequireRole({UserRole.VENUE_OWNER, UserRole.ADMIN})
     @CheckOwnership(OwnedResource.PRODUCT)
     @Transactional
     @Override
@@ -68,7 +76,7 @@ public class ProductServiceImpl implements ProductService {
         return productMapper.toResponse(productRepository.save(product));
     }
 
-    @RequireRole(UserRole.VENUE_OWNER)
+    @RequireRole({UserRole.VENUE_OWNER, UserRole.ADMIN})
     @CheckOwnership(OwnedResource.PRODUCT)
     @Transactional
     @Override
@@ -84,7 +92,7 @@ public class ProductServiceImpl implements ProductService {
         product.setImageUrl(null);
     }
 
-    @RequireRole(UserRole.VENUE_OWNER)
+    @RequireRole({UserRole.VENUE_OWNER, UserRole.ADMIN})
     @CheckOwnership(OwnedResource.PRODUCT)
     @Transactional
     @Override

@@ -29,16 +29,17 @@ public class ProductController {
         return ResponseEntity.ok(productService.getMenuByVenueId(venueId));
     }
 
-    @PreAuthorize("hasRole('VENUE_OWNER')")
+    @PreAuthorize("hasAnyRole('VENUE_OWNER', 'ADMIN')")
     @PostMapping(value = "/venue/products", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ProductResponse> addProduct(
             @Valid @RequestPart("productRequest") ProductRequest request,
-            @RequestPart("image") MultipartFile image
+            @RequestPart("image") MultipartFile image,
+            @RequestParam(required = false) Long venueId
     ) throws IOException {
-        return ResponseEntity.ok(productService.addProduct(request, image));
+        return ResponseEntity.ok(productService.addProduct(venueId, request, image));
     }
 
-    @PreAuthorize("hasRole('VENUE_OWNER')")
+    @PreAuthorize("hasAnyRole('VENUE_OWNER', 'ADMIN')")
     @PutMapping(value = "/{productId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ProductResponse> updateProduct(
             @PathVariable Long productId,
@@ -48,7 +49,7 @@ public class ProductController {
         return ResponseEntity.ok(productService.updateProduct(productId, request, image));
     }
 
-    @PreAuthorize("hasRole('VENUE_OWNER')")
+    @PreAuthorize("hasAnyRole('VENUE_OWNER', 'ADMIN')")
     @DeleteMapping("/{productId}")
     public ResponseEntity<Void> deleteProduct(
             @PathVariable Long productId
@@ -56,14 +57,14 @@ public class ProductController {
         productService.deleteProduct(productId);
         return ResponseEntity.ok().build();
     }
-    @PreAuthorize("hasRole('VENUE_OWNER')")
+    @PreAuthorize("hasAnyRole('VENUE_OWNER', 'ADMIN')")
     @PatchMapping("/{productId}")
     public ResponseEntity<Void> toggleStock(@PathVariable Long productId) {
         productService.toggleStock(productId);
         return ResponseEntity.ok().build();
     }
 
-    @PreAuthorize("hasRole('VENUE_OWNER')")
+    @PreAuthorize("hasAnyRole('VENUE_OWNER', 'ADMIN')")
     @PostMapping("/{productId}/modifier-groups")
     public ResponseEntity<ModifierGroupResponse> addModifierGroup(@PathVariable Long productId,
                                                                   @Valid @RequestBody ModifierGroupRequest request) {

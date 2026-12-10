@@ -39,13 +39,14 @@ public class VenueController {
         return ResponseEntity.ok(venueService.createVenue(request, image));
     }
 
-    @PreAuthorize("hasRole('VENUE_OWNER')")
+    @PreAuthorize("hasAnyRole('VENUE_OWNER', 'ADMIN')")
     @PutMapping(value = "/manage", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<VenueResponse> updateVenue(
             @Valid @RequestPart("venueRequest") VenueRequest request,
-            @RequestPart(value = "image", required = false) MultipartFile image
+            @RequestPart(value = "image", required = false) MultipartFile image,
+            @RequestParam(required = false) Long venueId
     ) throws IOException {
-        return ResponseEntity.ok(venueService.updateVenue(request, image));
+        return ResponseEntity.ok(venueService.updateVenue(venueId, request, image));
     }
 
     @GetMapping("/manage/my")
@@ -53,10 +54,10 @@ public class VenueController {
         return ResponseEntity.ok(venueService.getOwnerVenue());
     }
 
-    @PreAuthorize("hasRole('VENUE_OWNER')")
+    @PreAuthorize("hasAnyRole('VENUE_OWNER', 'ADMIN')")
     @PatchMapping("/manage/toggleWork")
-    public ResponseEntity<Void> toggleWork() {
-        venueService.toggleWork();
+    public ResponseEntity<Void> toggleWork(@RequestParam(required = false) Long venueId) {
+        venueService.toggleWork(venueId);
         return ResponseEntity.ok().build();
     }
 

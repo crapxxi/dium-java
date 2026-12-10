@@ -1,6 +1,8 @@
 package com.dium.demo.aspects;
 
+import com.dium.demo.enums.UserRole;
 import com.dium.demo.exceptions.AccessDeniedException;
+import com.dium.demo.models.User;
 import com.dium.demo.security.access.CheckOwnership;
 import com.dium.demo.security.access.OwnedResource;
 import com.dium.demo.security.access.OwnerLookup;
@@ -19,6 +21,7 @@ import java.util.Map;
 
 /**
  * Проверяет, что ресурс из {@link CheckOwnership} принадлежит заведению текущего пользователя.
+ * Администратору доступны ресурсы любого заведения.
  * Сам аспект не знает, как искать владельца: это делает {@link OwnerLookup} нужного типа.
  */
 @Aspect
@@ -37,12 +40,14 @@ public class OwnershipCheckAspect {
     public void checkOwnership(JoinPoint joinPoint, CheckOwnership checkOwnership) {
         OwnedResource resource = checkOwnership.value();
         Long resourceId = resourceId(joinPoint, checkOwnership);
-        Long currentUserId = userDetailsService.getCurrentUser().getId();
+        User currentUser = userDetailsService.getCurrentUser();
+        Long currentUserId = currentUser.getId();
 
         Long ownerId = lookupFor(resource).findOwnerId(resourceId)
                 .orElseThrow(() -> new EntityNotFoundException(resource.getLabel() + " not found"));
 
-        if (!ownerId.equals(currentUserId)) {
+        // Администратор управляет любым заведением
+        if (currentUser.getRole() != UserRole.ADMIN && !ownerId.equals(currentUserId)) {
             throw new AccessDeniedException(
                     "Access denied: " + resource.getLabel().toLowerCase() + " belongs to another venue");
         }
